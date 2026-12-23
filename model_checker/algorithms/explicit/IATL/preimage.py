@@ -21,18 +21,18 @@ def group_moves_by_coalition(
     formatted_agents: set[int],
 ) -> MovesByCoalition:
     """Group outgoing transitions from one state by coalition move."""
+
+    coalition_agents = sorted(formatted_agents)
     moves_by_coalition: MovesByCoalition = {}
     for dest_idx, cell in enumerate(graph_row):
         if cell in (0, "0"):
             continue
         for joint in cgs_actions.parse_joint_action_cell(str(cell), num_agents):
-            coalition_move = tuple(sorted(joint[agent] for agent in formatted_agents))
+            coalition_move = tuple(joint[agent] for agent in coalition_agents)
             opponent_move = tuple(
-                sorted(
-                    joint[agent]
-                    for agent in range(num_agents)
-                    if agent not in formatted_agents
-                )
+                joint[agent]
+                for agent in range(num_agents)
+                if agent not in formatted_agents
             )
             moves_by_coalition.setdefault(coalition_move, []).append(
                 (opponent_move, dest_idx)

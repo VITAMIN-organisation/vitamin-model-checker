@@ -12,8 +12,8 @@ the model file in [BCGS sections](../reference/file_formats.md#bcgs-sections-iat
 The model is rejected at load time, with a message that names the failed
 condition, unless:
 
-- every agent has actions, every state has an outgoing transition, and every
-  diagonal cell holds the idle self-loop (`II,...`);
+- every agent has actions and every state has an outgoing transition (an idle
+  self-loop such as `II` is optional);
 - `P` is reflexive, antisymmetric and transitive;
 - for every non-empty coalition, C1 (forward simulation of coalition moves along
   `P`) and C2 (the dual, backward) hold;
