@@ -246,3 +246,45 @@ def test_true_and_false_are_all_states_and_none(formula, expected):
     result = model_checking(formula, str(_FIXTURE))
     assert "error" not in result, result
     assert parse_state_set_literal(result["res"].removeprefix("Result: ")) == expected
+
+
+# Only AB (agent 1 plays A, agent 2 plays B) goes from s0 to s1; BA goes to s2.
+_SWAPPED_ACTIONS_MODEL = """\
+Transition
+II AB BA
+0 II 0
+0 0 II
+Preorder
+1 0 0
+0 1 0
+0 0 1
+Name_State
+s0 s1 s2
+Initial_State
+s0
+Atomic_propositions
+p q
+Labelling
+1 0
+0 1
+0 0
+Number_of_agents
+2
+"""
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("formula", "expected"),
+    [
+        # The coalition can choose AB, which leads only to s1.
+        ("<1,2>X q", {"s0", "s1"}),
+        # BA leads only to s2, where neither p nor q holds.
+        ("[1,2]X (p || q)", {"s1"}),
+    ],
+)
+def test_who_plays_which_action_matters(temp_file, formula, expected):
+    """AB and BA are two different moves of the coalition {1, 2}."""
+    result = model_checking(formula, temp_file(_SWAPPED_ACTIONS_MODEL))
+    assert "error" not in result, result
+    assert parse_state_set_literal(result["res"].removeprefix("Result: ")) == expected

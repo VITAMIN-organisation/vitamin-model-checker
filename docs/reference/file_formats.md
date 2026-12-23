@@ -355,9 +355,9 @@ Preorder
 ```
 
 `Transition` cells use ordinary joint-action strings. `Preorder` entries are
-`0` or `1`. Each diagonal
-`Transition` cell must hold the idle self-loop (`II,II` for 2 agents); otherwise
-IATL reports "There's no Idle from some states and some agents". A comment line
+`0` or `1`. Each state needs at least one
+successor; an idle self-loop (`II` for 2 agents) is optional.
+A comment line
 inside `Preorder` is an error, unlike in the other sections (for a `#` line:
 "invalid literal for int() with base 10: '#'"). Details: [IATL algorithm](../algorithms/iatl.md).
 

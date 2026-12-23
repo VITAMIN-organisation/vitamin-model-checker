@@ -15,24 +15,21 @@ def _check_graph_shape(graph: np.ndarray) -> None:
 
 
 def _check_agent_actions(graph: np.ndarray, num_agents: int) -> None:
-    if not all(
-        all(len(profile) % num_agents == 0 for profile in str(cell).split(","))
-        for row in graph
-        for cell in row
-        if cell not in (0, "0")
-    ):
-        raise AssertionError("Some agents don't have available actions in some states.")
+    message = "Some agents don't have available actions in some states."
+    for cell in graph[graph != 0]:
+        if cell == "0":
+            continue
+        try:
+            joint_actions = cgs_actions.parse_joint_action_cell(str(cell), num_agents)
+        except ValueError as exc:
+            raise AssertionError(f"{message} {exc}") from exc
+        if not joint_actions:
+            raise AssertionError(message)
 
 
 def _check_nonzero_rows(graph: np.ndarray) -> None:
     if not np.all(np.any(graph != 0, axis=1)):
         raise AssertionError("zero outer edges from a state")
-
-
-def _check_idle_action(graph: np.ndarray, num_agents: int) -> None:
-    idle_cell = (("I" * num_agents + ",") * num_agents)[:-1]
-    if not all(graph[i][i] == idle_cell for i in range(len(graph))):
-        raise AssertionError("There's no Idle from some states and some agents")
 
 
 def _check_preorder_reflective(preorder: np.ndarray) -> None:
@@ -195,7 +192,6 @@ def check_conditions_hold(model: Any) -> None:
     _check_graph_shape(graph)
     _check_agent_actions(graph, num_agents)
     _check_nonzero_rows(graph)
-    _check_idle_action(graph, num_agents)
     _check_preorder_reflective(preorder)
     _check_preorder_antisymmetric(preorder)
     _check_preorder_transitive(preorder)
